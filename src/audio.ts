@@ -1,4 +1,4 @@
-// Web Audio API procedural sound system for Neon Warp
+// Web Audio API procedural sound system for Distorsion Neon
 
 class SoundSystem {
   private ctx: AudioContext | null = null;

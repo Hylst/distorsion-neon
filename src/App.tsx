@@ -1286,7 +1286,7 @@ export default function App() {
 
     const loadBestScore = () => {
       try {
-        const raw = window.localStorage.getItem("neon-warp-best-score");
+        const raw = window.localStorage.getItem("distorsion-neon-best-score");
         const stored = raw ? Number(raw) : 0;
         if (Number.isFinite(stored) && stored > 0) {
           bestScoreRef.current = stored;
@@ -1459,7 +1459,7 @@ export default function App() {
         bestScoreRef.current = Math.max(bestScoreRef.current, state.score);
         state.bestScore = bestScoreRef.current;
         try {
-          window.localStorage.setItem("neon-warp-best-score", String(bestScoreRef.current));
+          window.localStorage.setItem("distorsion-neon-best-score", String(bestScoreRef.current));
         } catch {
           // Ignore
         }

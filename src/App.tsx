@@ -152,7 +152,7 @@ const TAU = Math.PI * 2;
 
 const THEMES = [
   {
-    name: "Cyber Néon",
+    name: "Cyber",
     bgDark: "#02040a",
     bgLight: "rgba(12, 20, 44, 0.42)",
     grid: "rgba(84, 171, 255, 0.08)",
@@ -2166,68 +2166,77 @@ export default function App() {
   }, []);
 
   const themeName = getTheme(hud.phaseTier).name.toUpperCase();
-  const startMessage = hud.gameOver ? "PARTIE TERMINÉE" : hud.paused ? "JEU EN PAUSE" : "FRONT DE GUERRE NÉON";
+  const startMessage = hud.gameOver ? "PARTIE TERMINÉE" : hud.paused ? "JEU EN PAUSE" : "FRONT DE GUERRE SPATIAL";
   const subtitle = hud.gameOver
     ? "L'essaim a eu raison de vous. Lancez une nouvelle partie pour repousser vos limites et découvrir de nouveaux univers graphiques."
     : hud.paused
       ? "Appuyez sur Échap pour retourner au combat."
       : "Déplacement : ZQSD / WASD / Flèches. Visée : Souris. Tir : Clic / Espace. Bombe : B / Maj.";
+  const touchSubtitle = hud.gameOver
+    ? "L'essaim a eu raison de vous. Lancez une nouvelle partie pour repousser vos limites."
+    : hud.paused
+      ? "Touchez REPRENDRE LA PARTIE pour retourner au combat."
+      : "Visez et tirez au doigt, bombe à l'écran.";
+  const weaponLabel = hud.weapon === "spread" ? "ÉVENTAIL" : hud.weapon === "laser" ? "RAYON" : "STANDARD";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#02040a] text-white">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#02040a] text-white">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
       {/* Persistent Top HUD */}
-      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 sm:p-6">
-        <header className="flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-[0.65rem] uppercase tracking-[0.4em] text-cyan-200/70">
+      <div
+        className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-6"
+        style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))", paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <header className="flex flex-col gap-1.5 sm:gap-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-[0.55rem] uppercase tracking-[0.16em] text-cyan-200/70 sm:text-[0.65rem] sm:tracking-[0.4em]">
                 GÉOMÉTRIE & SURVIE • PHASE {hud.phaseTier} ({themeName})
               </p>
-              <h1 className="text-2xl font-black uppercase tracking-[0.2em] text-cyan-50 drop-shadow-[0_0_18px_rgba(103,248,255,0.5)] sm:text-3xl">
-                DISTORSION NÉON
+              <h1 className="break-words text-base font-black uppercase leading-tight tracking-[0.08em] text-cyan-50 drop-shadow-[0_0_18px_rgba(103,248,255,0.5)] sm:text-3xl sm:tracking-[0.2em]">
+                DISTORSION SPATIALE
               </h1>
             </div>
 
-            {/* Boss HP Bar */}
-            {hud.hasBoss && (
-              <div className="flex-1 max-w-md mx-auto text-center bg-black/60 p-2 rounded-xl border border-rose-500/50 shadow-[0_0_20px_rgba(255,0,85,0.4)]">
-                <p className="text-[0.7rem] font-bold uppercase tracking-[0.3em] text-rose-300 mb-1">
-                  CONSTRUCTEUR BOSSE ({hud.bossHp} / {hud.bossMaxHp})
-                </p>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-rose-950/50 p-0.5 border border-rose-500/30">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-rose-600 to-pink-500 transition-all duration-100 shadow-[0_0_12px_rgba(255,0,85,0.8)]"
-                    style={{ width: `${Math.max(0, (hud.bossHp / hud.bossMaxHp) * 100)}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="text-right text-xs font-bold uppercase tracking-[0.25em] text-cyan-100/80">
-              <p className="text-xl font-black text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">
+            <div className="shrink-0 text-right text-[0.6rem] font-bold uppercase tracking-[0.1em] text-cyan-100/80 sm:text-xs sm:tracking-[0.25em]">
+              <p className="text-base font-black text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.5)] sm:text-xl">
                 {hud.score.toLocaleString()} PTS
               </p>
-              <p className="text-cyan-200/60 mt-0.5">Meilleur : {hud.bestScore.toLocaleString()}</p>
+              <p className="mt-0.5 text-[0.55rem] text-cyan-200/60 sm:text-xs">Meilleur : {hud.bestScore.toLocaleString()}</p>
             </div>
           </div>
+
+          {/* Boss HP Bar */}
+          {hud.hasBoss && (
+            <div className="w-full self-center rounded-xl border border-rose-500/50 bg-black/60 p-2 text-center shadow-[0_0_20px_rgba(255,0,85,0.4)] sm:max-w-md">
+              <p className="mb-1 text-[0.6rem] font-bold uppercase tracking-[0.2em] text-rose-300 sm:text-[0.7rem] sm:tracking-[0.3em]">
+                CONSTRUCTEUR BOSSE ({hud.bossHp} / {hud.bossMaxHp})
+              </p>
+              <div className="h-2.5 w-full overflow-hidden rounded-full border border-rose-500/30 bg-rose-950/50 p-0.5">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-rose-600 to-pink-500 shadow-[0_0_12px_rgba(255,0,85,0.8)] transition-all duration-100"
+                  style={{ width: `${Math.max(0, (hud.bossHp / hud.bossMaxHp) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
         </header>
 
         {/* Persistent Bottom Controls / HUD */}
-        <footer className="pointer-events-auto flex items-end justify-between gap-4 text-xs font-bold uppercase tracking-[0.2em] text-cyan-100/80">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-3 bg-black/50 backdrop-blur-md px-4 py-2.5 rounded-full border border-cyan-500/30 shadow-[0_0_15px_rgba(103,248,255,0.15)]">
+        <footer className="pointer-events-auto flex flex-col gap-2 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-cyan-100/80 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:text-xs sm:tracking-[0.2em]">
+          <div className="flex flex-wrap items-center gap-1.5 sm:flex-col sm:items-start sm:gap-2">
+            <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-cyan-500/30 bg-black/50 px-3 py-2 shadow-[0_0_15px_rgba(103,248,255,0.15)] backdrop-blur-md sm:gap-3 sm:rounded-full sm:px-4 sm:py-2.5">
               <span className="text-rose-400">VIES : {hud.lives}</span>
               <span className="text-cyan-500">•</span>
               <span className="text-amber-400">BOMBES : {hud.bombs}</span>
               <span className="text-cyan-500">•</span>
-              <span className="text-cyan-200">ARME : {hud.weapon === "spread" ? "ÉVENTAIL" : hud.weapon === "laser" ? "RAYON" : "STANDARD"}</span>
+              <span className="text-cyan-200">ARME : {weaponLabel}</span>
             </div>
-            <p className="text-[0.65rem] text-cyan-200/50 pl-2">Vague actuelle : {hud.wave}</p>
+            <p className="pl-1 text-[0.55rem] text-cyan-200/50 sm:pl-2 sm:text-[0.65rem]">Vague actuelle : {hud.wave}</p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {/* Action buttons for touch / interactive users */}
             {hud.started && !hud.gameOver && (
               <>
@@ -2235,14 +2244,14 @@ export default function App() {
                   type="button"
                   onClick={triggerSmartBomb}
                   disabled={hud.bombs <= 0}
-                  className="rounded-full border border-amber-400/40 bg-amber-400/15 px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.2em] text-amber-200 shadow-[0_0_20px_rgba(255,204,0,0.25)] transition hover:bg-amber-400/25 active:scale-95 disabled:opacity-40 disabled:hover:bg-amber-400/15"
+                  className="min-h-[44px] flex-1 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-2.5 text-[0.6rem] font-extrabold uppercase tracking-[0.12em] text-amber-200 shadow-[0_0_20px_rgba(255,204,0,0.25)] transition hover:bg-amber-400/25 active:scale-95 disabled:opacity-40 disabled:hover:bg-amber-400/15 sm:flex-none sm:px-4 sm:text-xs sm:tracking-[0.2em]"
                 >
-                  BOMBE (B)
+                  BOMBE
                 </button>
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="rounded-full border border-fuchsia-400/30 bg-fuchsia-400/15 px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.2em] text-fuchsia-200 transition hover:bg-fuchsia-400/25 active:scale-95"
+                  className="min-h-[44px] flex-1 rounded-full border border-fuchsia-400/30 bg-fuchsia-400/15 px-3 py-2.5 text-[0.6rem] font-extrabold uppercase tracking-[0.12em] text-fuchsia-200 transition hover:bg-fuchsia-400/25 active:scale-95 sm:flex-none sm:px-4 sm:text-xs sm:tracking-[0.2em]"
                 >
                   {hud.paused ? "REPRENDRE" : "PAUSE"}
                 </button>
@@ -2252,51 +2261,57 @@ export default function App() {
             <button
               type="button"
               onClick={toggleAudioMute}
-              className="rounded-full border border-slate-500/40 bg-slate-800/60 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.15em] text-slate-200 transition hover:bg-slate-700/80 active:scale-95"
+              className="min-h-[44px] flex-1 rounded-full border border-slate-500/40 bg-slate-800/60 px-3 py-2.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-slate-200 transition hover:bg-slate-700/80 active:scale-95 sm:flex-none sm:px-4 sm:text-xs sm:tracking-[0.15em]"
             >
               {audioMuted ? "🔇 SON COUPÉ" : "🔊 SON ACTIF"}
             </button>
           </div>
 
-          <div className="text-right bg-black/50 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-cyan-500/30 shadow-[0_0_15px_rgba(103,248,255,0.15)]">
-            <p className="text-base font-black text-cyan-300">MULTIPLICATEUR x{hud.multiplier}</p>
-            <p className="text-[0.68rem] text-cyan-200/60 mt-0.5">Enchaînement : {hud.combo}</p>
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-cyan-500/30 bg-black/50 px-3 py-2 text-right shadow-[0_0_15px_rgba(103,248,255,0.15)] backdrop-blur-md sm:block sm:px-4 sm:py-2.5">
+            <p className="text-xs font-black text-cyan-300 sm:text-base">MULTIPLICATEUR x{hud.multiplier}</p>
+            <p className="text-[0.55rem] text-cyan-200/60 sm:mt-0.5 sm:text-[0.68rem]">Enchaînement : {hud.combo}</p>
           </div>
         </footer>
       </div>
 
       {/* Main Overlays (Menu / Pause / Game Over) */}
       {(!hud.started || hud.paused || hud.gameOver) && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-md px-6 transition-all duration-300">
-          <div className="pointer-events-auto max-w-2xl text-center">
-            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.6em] text-cyan-300/80">
-              {startMessage}
-            </p>
-            <h2 className="text-5xl font-black uppercase tracking-[0.15em] text-white drop-shadow-[0_0_35px_rgba(103,248,255,0.45)] sm:text-7xl">
-              DISTORSION NÉON
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-cyan-100/80 sm:text-base">
-              {subtitle}
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={beginRun}
-                className="rounded-full border-2 border-cyan-400 bg-gradient-to-r from-cyan-500/20 to-blue-600/20 px-8 py-4 text-sm font-black uppercase tracking-[0.25em] text-cyan-50 shadow-[0_0_30px_rgba(103,248,255,0.3)] transition hover:from-cyan-500/40 hover:to-blue-600/40 hover:scale-105 active:scale-95"
-              >
-                {hud.gameOver ? "NOUVELLE PARTIE" : hud.paused ? "REPRENDRE LA PARTIE" : "LANCER LA PARTIE"}
-              </button>
-            </div>
-
-            {/* Application Credits exactly as requested */}
-            <div className="mt-12 pt-8 border-t border-cyan-500/20 flex flex-col items-center justify-center gap-2">
-              <p className="text-[0.75rem] font-black uppercase tracking-[0.5em] text-cyan-200/80 drop-shadow-[0_0_10px_rgba(103,248,255,0.5)]">
-                CRÉATEUR DE L'APP : HYLST - GEOFFROY
+        <div
+          className="absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-slate-950/75 px-4 py-4 backdrop-blur-md transition-all duration-300"
+          style={{ touchAction: "pan-y" }}
+        >
+          <div className="flex min-h-full items-center justify-center">
+            <div className="pointer-events-auto w-full max-w-2xl py-3 text-center sm:py-6">
+              <p className="mb-2 text-[0.6rem] font-extrabold uppercase tracking-[0.25em] text-cyan-300/80 sm:mb-3 sm:text-xs sm:tracking-[0.6em]">
+                {startMessage}
               </p>
-              <p className="text-[0.65rem] uppercase tracking-[0.3em] text-slate-400/80">
-                Twin-Stick Shooter • Difficulté & Graphismes Évolutifs
+              <h2 className="break-words text-3xl font-black uppercase leading-tight tracking-[0.08em] text-white drop-shadow-[0_0_35px_rgba(103,248,255,0.45)] sm:text-5xl sm:tracking-[0.15em] md:text-7xl">
+                DISTORSION SPATIALE
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-xs leading-6 text-cyan-100/80 sm:mt-4 sm:text-base sm:leading-7">
+                <span className="keyboard-only">{subtitle}</span>
+                <span className="touch-only">{touchSubtitle}</span>
               </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={beginRun}
+                  className="min-h-[44px] rounded-full border-2 border-cyan-400 bg-gradient-to-r from-cyan-500/20 to-blue-600/20 px-6 py-3 text-xs font-black uppercase tracking-[0.16em] text-cyan-50 shadow-[0_0_30px_rgba(103,248,255,0.3)] transition hover:from-cyan-500/40 hover:to-blue-600/40 hover:scale-105 active:scale-95 sm:px-8 sm:py-4 sm:text-sm sm:tracking-[0.25em]"
+                >
+                  {hud.gameOver ? "NOUVELLE PARTIE" : hud.paused ? "REPRENDRE LA PARTIE" : "LANCER LA PARTIE"}
+                </button>
+              </div>
+
+              {/* Application Credits exactly as requested */}
+              <div className="mt-6 flex flex-col items-center justify-center gap-2 border-t border-cyan-500/20 pt-4 sm:mt-12 sm:pt-8">
+                <p className="max-w-full text-[0.6rem] font-black uppercase tracking-[0.16em] text-cyan-200/80 drop-shadow-[0_0_10px_rgba(103,248,255,0.5)] sm:text-[0.75rem] sm:tracking-[0.5em]">
+                  CRÉATEUR DE L'APP : HYLST - GEOFFROY
+                </p>
+                <p className="text-[0.55rem] uppercase tracking-[0.18em] text-slate-400/80 sm:text-[0.65rem] sm:tracking-[0.3em]">
+                  Twin-Stick Shooter • Difficulté & Graphismes Évolutifs
+                </p>
+              </div>
             </div>
           </div>
         </div>

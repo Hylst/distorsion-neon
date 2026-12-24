@@ -1,6 +1,6 @@
-# Distorsion Néon
+# Distorsion Spatiale
 
-Twin-stick shooter néon : vagues, armes, bombes et boss.
+Twin-stick shooter spatial : vagues, armes, bombes et boss.
 
 Jeu HTML5 autonome, jouable dans le navigateur, sans compte et sans serveur de jeu.
 

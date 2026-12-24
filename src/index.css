@@ -13,7 +13,6 @@ body {
   background: #02040a;
   color: white;
   user-select: none;
-  touch-action: none;
   overscroll-behavior: none;
 }
 
@@ -29,4 +28,17 @@ canvas {
 canvas {
   display: block;
   cursor: crosshair;
+  touch-action: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .touch-only {
+    display: none !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .keyboard-only {
+    display: none !important;
+  }
 }

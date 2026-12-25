@@ -2268,7 +2268,7 @@ export default function App() {
 
       {/* Joystick tactile dans l'image (moitié gauche) */}
       <div
-        className="touch-only absolute inset-y-0 left-0 z-10 w-1/2 touch-none"
+        className="touch-only absolute inset-y-0 left-0 w-1/2 touch-none"
         onPointerDown={startJoystick}
         onPointerMove={moveJoystick}
         onPointerUp={endJoystick}

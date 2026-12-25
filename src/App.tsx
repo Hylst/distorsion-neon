@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { sounds } from "./audio";
 
 type Vec2 = { x: number; y: number };
@@ -146,6 +146,8 @@ type InputState = {
   pointerActive: boolean;
   pointerX: number;
   pointerY: number;
+  moveX: number;
+  moveY: number;
 };
 
 const TAU = Math.PI * 2;
@@ -1194,7 +1196,14 @@ export default function App() {
     pointerActive: false,
     pointerX: 0,
     pointerY: 0,
+    moveX: 0,
+    moveY: 0,
   });
+  const joyBaseRef = useRef<HTMLDivElement | null>(null);
+  const joyKnobRef = useRef<HTMLDivElement | null>(null);
+  const joyPointerRef = useRef<number | null>(null);
+  const joyOriginRef = useRef({ x: 0, y: 0 });
+  const [fullscreen, setFullscreen] = useState(false);
   const bestScoreRef = useRef(0);
   const [hud, setHud] = useState({
     score: 0,
@@ -1215,12 +1224,82 @@ export default function App() {
   });
   const [audioMuted, setAudioMuted] = useState(false);
 
+  useEffect(() => {
+    const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => { /* repli : reste dans la page */ });
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  const startJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse") return;
+    event.preventDefault();
+    joyPointerRef.current = event.pointerId;
+    joyOriginRef.current = { x: event.clientX, y: event.clientY };
+    const base = joyBaseRef.current;
+    if (base) {
+      base.style.left = `${event.clientX}px`;
+      base.style.top = `${event.clientY}px`;
+      base.style.opacity = "1";
+    }
+    if (joyKnobRef.current) joyKnobRef.current.style.transform = "translate(-50%, -50%)";
+    inputRef.current.moveX = 0;
+    inputRef.current.moveY = 0;
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // le pointeur peut avoir deja ete relache
+    }
+  };
+
+  const moveJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (joyPointerRef.current !== event.pointerId) return;
+    event.preventDefault();
+    const dx = event.clientX - joyOriginRef.current.x;
+    const dy = event.clientY - joyOriginRef.current.y;
+    const max = 44;
+    const dist = Math.hypot(dx, dy);
+    const ratio = Math.min(1, dist / max);
+    const nx = dist > 0 ? (dx / dist) * ratio : 0;
+    const ny = dist > 0 ? (dy / dist) * ratio : 0;
+    inputRef.current.moveX = nx;
+    inputRef.current.moveY = ny;
+    if (joyKnobRef.current) {
+      joyKnobRef.current.style.transform = `translate(calc(-50% + ${nx * max}px), calc(-50% + ${ny * max}px))`;
+    }
+  };
+
+  const endJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (joyPointerRef.current !== event.pointerId) return;
+    joyPointerRef.current = null;
+    inputRef.current.moveX = 0;
+    inputRef.current.moveY = 0;
+    if (joyBaseRef.current) joyBaseRef.current.style.opacity = "0";
+    try {
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore
+    }
+  };
+
   function beginRun() {
+    if (window.matchMedia("(pointer: coarse), (hover: none)").matches && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => { /* repli : reste dans la page */ });
+    }
     sounds.startMusic();
     const current = gameRef.current;
     gameRef.current = createGameState(current.width, current.height, bestScoreRef.current, true);
     inputRef.current.fire = false;
     inputRef.current.bomb = false;
+    inputRef.current.moveX = 0;
+    inputRef.current.moveY = 0;
     gameRef.current.aim = { x: 1, y: 0 };
     setHud({
       score: 0,
@@ -1502,6 +1581,10 @@ export default function App() {
           x: (input.right ? 1 : 0) - (input.left ? 1 : 0),
           y: (input.down ? 1 : 0) - (input.up ? 1 : 0),
         };
+        if (Math.hypot(input.moveX, input.moveY) > 0.12) {
+          move.x = input.moveX;
+          move.y = input.moveY;
+        }
         const moveLength = len(move);
         if (moveLength > 0) {
           const direction = normalize(move);
@@ -2176,12 +2259,32 @@ export default function App() {
     ? "L'essaim a eu raison de vous. Lancez une nouvelle partie pour repousser vos limites."
     : hud.paused
       ? "Touchez REPRENDRE LA PARTIE pour retourner au combat."
-      : "Visez et tirez au doigt, bombe à l'écran.";
+      : "Joystick à gauche pour bouger, visez et tirez au doigt à droite, bombe à l'écran.";
   const weaponLabel = hud.weapon === "spread" ? "ÉVENTAIL" : hud.weapon === "laser" ? "RAYON" : "STANDARD";
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#02040a] text-white">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+
+      {/* Joystick tactile dans l'image (moitié gauche) */}
+      <div
+        className="touch-only absolute inset-y-0 left-0 z-10 w-1/2 touch-none"
+        onPointerDown={startJoystick}
+        onPointerMove={moveJoystick}
+        onPointerUp={endJoystick}
+        onPointerCancel={endJoystick}
+        aria-label="Joystick de déplacement"
+      >
+        <div
+          ref={joyBaseRef}
+          className="pointer-events-none absolute h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-cyan-300/45 bg-cyan-400/10 opacity-0 shadow-[0_0_24px_rgba(103,248,255,0.25)] backdrop-blur-sm transition-opacity duration-150"
+        >
+          <div
+            ref={joyKnobRef}
+            className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-100/70 bg-cyan-300/40 shadow-[0_0_18px_rgba(103,248,255,0.6)]"
+          />
+        </div>
+      </div>
 
       {/* Persistent Top HUD */}
       <div
@@ -2224,7 +2327,7 @@ export default function App() {
         </header>
 
         {/* Persistent Bottom Controls / HUD */}
-        <footer className="pointer-events-auto flex flex-col gap-2 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-cyan-100/80 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:text-xs sm:tracking-[0.2em]">
+        <footer className="pointer-events-none flex flex-col gap-2 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-cyan-100/80 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:text-xs sm:tracking-[0.2em]">
           <div className="flex flex-wrap items-center gap-1.5 sm:flex-col sm:items-start sm:gap-2">
             <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-cyan-500/30 bg-black/50 px-3 py-2 shadow-[0_0_15px_rgba(103,248,255,0.15)] backdrop-blur-md sm:gap-3 sm:rounded-full sm:px-4 sm:py-2.5">
               <span className="text-rose-400">VIES : {hud.lives}</span>
@@ -2236,7 +2339,7 @@ export default function App() {
             <p className="pl-1 text-[0.55rem] text-cyan-200/50 sm:pl-2 sm:text-[0.65rem]">Vague actuelle : {hud.wave}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="pointer-events-auto flex flex-wrap items-center gap-2 sm:gap-3">
             {/* Action buttons for touch / interactive users */}
             {hud.started && !hud.gameOver && (
               <>
@@ -2257,6 +2360,15 @@ export default function App() {
                 </button>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className="min-h-[44px] flex-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-3 py-2.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-cyan-100 transition hover:bg-cyan-500/25 active:scale-95 sm:flex-none sm:px-4 sm:text-xs sm:tracking-[0.15em]"
+              aria-label={fullscreen ? "Quitter le plein écran" : "Passer en plein écran"}
+            >
+              {fullscreen ? "⤡ QUITTER" : "⛶ PLEIN ÉCRAN"}
+            </button>
 
             <button
               type="button"

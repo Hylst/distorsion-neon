@@ -2418,7 +2418,10 @@ export default function App() {
               {/* Application Credits exactly as requested */}
               <div className="mt-6 flex flex-col items-center justify-center gap-2 border-t border-cyan-500/20 pt-4 sm:mt-12 sm:pt-8">
                 <p className="max-w-full text-[0.6rem] font-black uppercase tracking-[0.16em] text-cyan-200/80 drop-shadow-[0_0_10px_rgba(103,248,255,0.5)] sm:text-[0.75rem] sm:tracking-[0.5em]">
-                  CRÉATEUR DE L'APP : HYLST - GEOFFROY
+                  CRÉÉ PAR HYLST - GEOFFROY AVEC L'AIDE D'UNE IA
+                </p>
+                <p className="text-[0.55rem] uppercase tracking-[0.18em] text-cyan-100/70 sm:text-[0.65rem] sm:tracking-[0.3em]">
+                  Graphismes générés par IA
                 </p>
                 <p className="text-[0.55rem] uppercase tracking-[0.18em] text-slate-400/80 sm:text-[0.65rem] sm:tracking-[0.3em]">
                   Twin-Stick Shooter • Difficulté & Graphismes Évolutifs
